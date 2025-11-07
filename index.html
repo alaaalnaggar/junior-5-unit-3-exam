@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Quiz - Mr. Alaa El-Naggar</title>
+    
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --card-bg: #ffffff;
+            --shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            --border-radius: 15px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 5px solid var(--primary-color);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        header h2 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--secondary-color);
+        }
+
+        /* Main Quiz Container */
+        .quiz-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Timer */
+        .timer-container {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--danger-color);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        /* Name Input */
+        .name-container {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .name-container label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .name-container input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+        }
+
+        .name-container input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid #eef;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        /* Reading passage card */
+        .reading-passage {
+            background: #eef5ff;
+            border-left: 5px solid var(--primary-color);
+        }
+        .reading-passage p:not(.question-text) {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            line-height: 1.7;
+        }
+
+        /* Context box for fill-in/reorder */
+        .context-box {
+            background: #f4f4f4;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-style: italic;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+
+        /* Options for MCQ */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .options-container label {
+            display: block;
+            padding: 0.75rem 1rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .options-container label:hover {
+            background: #f0f0f0;
+        }
+
+        .options-container input[type="radio"] {
+            margin-right: 0.75rem;
+            accent-color: var(--primary-color);
+        }
+
+        /* Text Inputs for Fill-in-the-blank, etc. */
+        .text-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        .inline-input {
+            padding: 0.25rem 0.5rem;
+            font-size: 1rem;
+            border: none;
+            border-bottom: 2px solid #ccc;
+            margin: 0 0.25rem;
+            width: 100px;
+            text-align: center;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+        
+        .inline-input:focus, .text-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .fill-in-text {
+            font-size: 1.1rem;
+            line-height: 2;
+        }
+
+        /* Buttons */
+        .finish-btn, .whatsapp-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .finish-btn {
+            background: linear-gradient(45deg, var(--primary-color), #0056b3);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .finish-btn:hover {
+            background: linear-gradient(45deg, #0056b3, var(--primary-color));
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .whatsapp-btn {
+            background: linear-gradient(45deg, #25d366, #128c7e);
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-btn:hover {
+            background: linear-gradient(45deg, #128c7e, #25d366);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Results Container */
+        #results-container {
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            margin-top: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Correction Styling */
+        .correct-answer {
+            background-color: #d4edda !important;
+            color: #155724 !important;
+            border-left: 5px solid var(--success-color);
+            font-weight: 600;
+        }
+
+        .wrong-answer {
+            background-color: #f8d7da !important;
+            color: #721c24 !important;
+            border-left: 5px solid var(--danger-color);
+            font-weight: 600;
+        }
+
+        .correct-text-input {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+        }
+
+        .wrong-text-input {
+            background-color: #f8d7da;
+            border-color: var(--danger-color);
+        }
+
+        .correct-answer-feedback {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            color: #856404;
+            font-weight: 500;
+        }
+        
+        .correct-answer-feedback strong {
+            color: #664d03;
+        }
+
+        /* Blocker Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .overlay-content {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            border-top: 5px solid var(--danger-color);
+        }
+
+        .overlay-content p {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--danger-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .quiz-container {
+                margin: 0 1rem;
+                padding: 1rem;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            header h2 {
+                font-size: 1.25rem;
+            }
+            .question-card {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
+            header h2 {
+                font-size: 1rem;
+            }
+            .timer-container {
+                font-size: 1.25rem;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .fill-in-text {
+                line-height: 2.5;
+            }
+            .inline-input {
+                width: 80px;
+            }
+            .overlay-content p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="blocker-overlay">
+        <div class="overlay-content">
+            <p>you Have Already Taken The Exam<br>لقد قمت بحل الامتحان بالفعل<br>مسموح بمحاولة واحدة فقط</p>
+        </div>
+    </div>
+
+    <header>
+        <h1>👉 Mr. Alaa El-Naggar مستر علاء النجار</h1>
+        <h2>Interactive English Quiz</h2>
+    </header>
+
+    <main class="quiz-container">
+
+        <div class="timer-container" id="timer">
+            Time Remaining: 60:00
+        </div>
+
+        <div class="name-container" id="name-container">
+            <label for="student-name">Please enter your full name to begin:</label>
+            <input type="text" id="student-name" name="student-name" placeholder="Type your name here..." required>
+        </div>
+
+        <form id="quiz-form">
+
+            <div class="question-card">
+                <p class="question-text">1. A _____ means burns through forests and homes.</p>
+                <div class="options-container">
+                    <label><input type="radio" name="q1" value="a"> a) thunderstorm</label>
+                    <label><input type="radio" name="q1" value="b"> b) flood</label>
+                    <label><input type="radio" name="q1" value="c"> c) wildfire</label>
+                    <label><input type="radio" name="q1" value="d"> d) drought</label>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">2. The flood _____ many houses last week.</p>
+                <div class="options-container">
+                    <label><input type="radio" name="q2" value="a"> a) damage</label>
+                    <label><input type="radio" name="q2" value="b"> b) damaged</label>
+                    <label><input type="radio" name="q2" value="c"> c) damaging</label>
+                    <label><input type="radio" name="q2" value="d"> d) damages</label>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">3. I was _____ in my car during the flood. I couldn't move.</p>
+                <div class="options-container">
+                    <label><input type="radio" name="q3" value="a"> a) damaged</label>
+                    <label><input type="radio" name="q3" value="b"> b) spread</label>
+                    <label><input type="radio" name="q3" value="c"> c) cleaned</label>
+                    <label><input type="radio" name="q3" value="d"> d) stuck</label>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">4. Read and complete the text with words in the box:</p>
+                <p class="context-box">(pond - water - hot - river - home)</p>
+                <p class="fill-in-text">
+                    Last summer, the weather was very (1) <input type="text" id="q4" name="q4" class="inline-input">.
+                    A group of ducks lived in a small (2) <input type="text" id="q5" name="q5" class="inline-input"> near the village.
+                    They loved playing there, but the (3) <input type="text" id="q6" name="q6" class="inline-input"> started to dry up.
+                    The ducks got worried and left to find a new place. Soon, they saw a deep (4) <input type="text" id="q7" name="q7" class="inline-input"> with fresh water.
+                </p>
+            </div>
+
+            <div class="question-card reading-passage">
+                <p class="question-text">Read the following text, then answer questions 8-12:</p>
+                <p>
+                    In a small town, there was a strong storm. The wind blew very hard, and the rain fell all night. The next morning, people saw that some trees were broken, and many streets were full of water. The children couldn't go to school because the road was closed. Neighbors helped each other to clean the streets. Although it was a hard day, the people worked together to make their town safe again.
+                </p>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">8. The storm happened in a small _____</p>
+                <div class="options-container">
+                    <label><input type="radio" name="q8" value="a"> a) house</label>
+                    <label><input type="radio" name="q8" value="b"> b) town</label>
+                    <label><input type="radio" name="q8" value="c"> c) car</label>
+                    <label><input type="radio" name="q8" value="d"> d) park</label>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">9. The children couldn't go to _____</p>
+                <div class="options-container">
+                    <label><input type="radio" name="q9" value="a"> a) school</label>
+                    <label><input type="radio" name="q9" value="b"> b) shops</label>
+                    <label><input type="radio" name="q9" value="c"> c) farms</label>
+                    <label><input type="radio" name="q9" value="d"> d) gardens</label>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">10. What does the underlined pronoun "it" refer to? (from "Although <u>it</u> was a hard day...")</p>
+                <input type="text" id="q10" name="q10" class="text-input" placeholder="Type your answer here...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">11. What damage did the storm cause?</p>
+                <input type="text" id="q11" name="q11" class="text-input" placeholder="Type your answer here...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">12. How did the neighbors help each other?</p>
+                <input type="text" id="q12" name="q12" class="text-input" placeholder="Type your answer here...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">13. Put the words in the correct order to make a sentence:</p>
+                <p class="context-box">hear - the flood - you - our city - about - Did - in?</p>
+                <input type="text" id="q13" name="q13" class="text-input" placeholder="Type the correct sentence...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">14. Put the words in the correct order to make a sentence:</p>
+                <p class="context-box">River - every year - The flooded - Nile.</p>
+                <input type="text" id="q14" name="q14" class="text-input" placeholder="Type the correct sentence...">
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">15. Write the correct form of the word in brackets:</p>
+                <p class="fill-in-text">
+                    The wildfire <input type="text" id="q15" name="q15" class="inline-input"> (burn) many trees yesterday.
+                </p>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text">16. Write the correct form of the word in brackets:</p>
+                <p class="fill-in-text">
+                    Mazen <input type="text" id="q16" name="q16" class="inline-input"> (see) the flood on the news and he was frightened.
+                </p>
+            </div>
+
+            <button type="submit" class="finish-btn" id="finish-btn">Finish Exam</button>
+        </form>
+
+        <div id="results-container" style="display: none;"></div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const quizForm = document.getElementById('quiz-form');
+            const resultsContainer = document.getElementById('results-container');
+            const nameInput = document.getElementById('student-name');
+            const timerElement = document.getElementById('timer');
+            const blockerOverlay = document.getElementById('blocker-overlay');
+            const finishBtn = document.getElementById('finish-btn');
+            
+            // --- Quiz State ---
+            const totalQuestions = 16;
+            let timeLimit = 60 * 60; // 60 minutes in seconds
+            let timerInterval;
+
+            // --- Correct Answers Database ---
+            // Note: For text answers, the first item in the array is used for feedback.
+            const correctAnswers = {
+                q1: "c",
+                q2: "b",
+                q3: "d",
+                q4: ["hot"],
+                q5: ["pond"],
+                q6: ["water"],
+                q7: ["river"],
+                q8: "b",
+                q9: "a",
+                q10: ["a hard day", "the hard day", "hard day"],
+                q11: ["some trees were broken and many streets were full of water"], // Special check
+                q12: ["helped each other to clean the streets", "clean the streets", "cleaned the streets"],
+                q13: ["did you hear about the flood in our city"],
+                q14: ["the nile river flooded every year"],
+                q15: ["burned", "burnt"],
+                q16: ["saw"]
+            };
+
+            // --- Check if Exam Already Taken (using localStorage) ---
+            // This is client-side and can be bypassed, but it meets the request's
+            // spirit for a single HTML file without a backend.
+            function checkIfTaken() {
+                if (localStorage.getItem('quizTaken') === 'true') {
+                    blockerOverlay.style.display = 'flex';
+                    quizForm.style.display = 'none';
+                    nameInput.style.display = 'none';
+                    timerElement.style.display = 'none';
+                    return true;
+                }
+                return false;
+            }
+
+            // --- Start Timer ---
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    timeLimit--;
+                    let minutes = Math.floor(timeLimit / 60);
+                    let seconds = timeLimit % 60;
+
+                    seconds = seconds < 10 ? '0' + seconds : seconds;
+                    minutes = minutes < 10 ? '0' + minutes : minutes;
+
+                    timerElement.textContent = `Time Remaining: ${minutes}:${seconds}`;
+
+                    if (timeLimit <= 0) {
+                        clearInterval(timerInterval);
+                        alert('Time is up! The quiz will be submitted automatically.');
+                        submitQuiz();
+                    }
+                }, 1000);
+            }
+
+            // --- Normalize Answer ---
+            // Removes punctuation, extra spaces, and converts to lowercase.
+            function normalizeAnswer(str) {
+                if (typeof str !== 'string') return "";
+                return str.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "");
+            }
+
+            // --- Check Text Answer ---
+            function checkTextAnswer(userInput, correctArray, questionKey) {
+                const normalizedInput = normalizeAnswer(userInput);
+                
+                // Special check for Q11 (keywords)
+                if (questionKey === 'q11') {
+                    return (normalizedInput.includes("trees") || normalizedInput.includes("tree")) &&
+                           (normalizedInput.includes("broken") || normalizedInput.includes("broke")) &&
+                           (normalizedInput.includes("streets") || normalizedInput.includes("street")) &&
+                           normalizedInput.includes("water");
+                }
+
+                // Standard check for other text questions
+                const normalizedCorrectArray = correctArray.map(normalizeAnswer);
+                return normalizedCorrectArray.includes(normalizedInput);
+            }
+
+            // --- Submit Quiz Function ---
+            function submitQuiz(event) {
+                if (event) event.preventDefault();
+
+                // Check for student name
+                const studentName = nameInput.value.trim();
+                if (studentName === "") {
+                    alert("Please enter your name before finishing the exam.");
+                    nameInput.focus();
+                    return;
+                }
+
+                // Stop quiz
+                clearInterval(timerInterval);
+                localStorage.setItem('quizTaken', 'true');
+                localStorage.setItem('studentName', studentName);
+
+                let score = 0;
+                let wrongAnswersReport = "";
+
+                const formData = new FormData(quizForm);
+
+                // Loop through all questions to grade
+                for (let i = 1; i <= totalQuestions; i++) {
+                    const qKey = `q${i}`;
+                    const questionCard = document.querySelector(`[name="${qKey}"]`).closest('.question-card');
+                    const questionText = questionCard.querySelector('.question-text').textContent;
+                    const correctAnswer = correctAnswers[qKey];
+                    let isCorrect = false;
+                    let userAnswer = "";
+
+                    if (Array.isArray(correctAnswer)) {
+                        // --- Grade Text/Fill-in Questions ---
+                        const inputElement = document.getElementById(qKey);
+                        userAnswer = inputElement.value;
+                        isCorrect = checkTextAnswer(userAnswer, correctAnswer, qKey);
+                        
+                        if (isCorrect) {
+                            score++;
+                            inputElement.classList.add('correct-text-input');
+                        } else {
+                            inputElement.classList.add('wrong-text-input');
+                            wrongAnswersReport += `\n\nQuestion: ${questionText}\nYour Answer: ${userAnswer || 'No answer'}\nCorrect Answer: ${correctAnswer[0]}\n`;
+                            // Show correct answer card
+                            const feedback = document.createElement('div');
+                            feedback.className = 'correct-answer-feedback';
+                            feedback.innerHTML = `<strong>Correct Answer:</strong> ${correctAnswer[0]}`;
+                            questionCard.appendChild(feedback);
+                        }
+                    } else {
+                        // --- Grade MCQ Questions ---
+                        const selectedOption = document.querySelector(`input[name="${qKey}"]:checked`);
+                        
+                        if (selectedOption) {
+                            userAnswer = selectedOption.value;
+                            const label = selectedOption.closest('label');
+                            if (userAnswer === correctAnswer) {
+                                isCorrect = true;
+                                score++;
+                                label.classList.add('correct-answer');
+                            } else {
+                                label.classList.add('wrong-answer');
+                                // Highlight the correct one
+                                const correctLabel = document.querySelector(`input[name="${qKey}"][value="${correctAnswer}"]`).closest('label');
+                                correctLabel.classList.add('correct-answer');
+                                
+                                wrongAnswersReport += `\n\nQuestion: ${questionText}\nYour Answer: ${label.textContent.trim()}\nCorrect Answer: ${correctLabel.textContent.trim()}\n`;
+                            }
+                        } else {
+                            // No answer given
+                            userAnswer = "No answer";
+                            const correctLabel = document.querySelector(`input[name="${qKey}"][value="${correctAnswer}"]`).closest('label');
+                            correctLabel.classList.add('correct-answer');
+                            wrongAnswersReport += `\n\nQuestion: ${questionText}\nYour Answer: ${userAnswer}\nCorrect Answer: ${correctLabel.textContent.trim()}\n`;
+                        }
+                    }
+                }
+
+                // --- Display Results ---
+                resultsContainer.style.display = 'block';
+                const percentage = (score / totalQuestions) * 100;
+                let feedbackMessage = "";
+
+                if (percentage === 100) {
+                    feedbackMessage = "🌟 Excellent!";
+                } else if (percentage >= 75) {
+                    feedbackMessage = "👍 Good job!";
+                } else if (percentage < 50) {
+                    feedbackMessage = "💪 Keep practicing!";
+                }
+                // Note: The 50-74.9% range gets no message, as per request.
+
+                resultsContainer.innerHTML = `<h3 class="score">Your Score: ${score} / ${totalQuestions}</h3>`;
+                if (feedbackMessage) {
+                    resultsContainer.innerHTML += `<p class="feedback">${feedbackMessage}</p>`;
+                }
+
+                // --- Create WhatsApp Button ---
+                const whatsappBtn = document.createElement('button');
+                whatsappBtn.className = 'whatsapp-btn';
+                whatsappBtn.innerHTML = '📩 Send Your Result via WhatsApp';
+                
+                let finalReport = `Hello, I’m ${studentName}. My score is ${score}/${totalQuestions}.`;
+                if (wrongAnswersReport) {
+                    finalReport += `\n\n--- Detailed Report of Incorrect Answers ---${wrongAnswersReport}`;
+                }
+
+                const encodedReport = encodeURIComponent(finalReport);
+                whatsappBtn.onclick = () => {
+                    window.open(`https://api.whatsapp.com/send?phone=+201500073600&text=${encodedReport}`, '_blank');
+                };
+                resultsContainer.appendChild(whatsappBtn);
+
+                // --- Disable Form ---
+                finishBtn.style.display = 'none';
+                quizForm.style.pointerEvents = 'none'; // Disable further clicks
+                nameInput.disabled = true;
+                
+                // Scroll to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            // --- Initial Page Load ---
+            if (!checkIfTaken()) {
+                startTimer();
+                quizForm.addEventListener('submit', submitQuiz);
+            }
+        });
+    </script>
+</body>
+</html>
